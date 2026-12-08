@@ -66,18 +66,25 @@ import type {
       }).then((res) => this._checkResponse<void>(res));
     }
   
-    changeLikeCardStatus(cardId: string, isLiked: boolean): Promise<CardData> {
-      return fetch(`${this._baseUrl}/cards/${cardId}/likes`, {
-        method: isLiked ? 'PUT' : 'DELETE',
-        headers: this._headers,
-      }).then((res) => this._checkResponse<CardData>(res));
-    }
+    addLike(cardId: string): Promise<CardData> {
+        return fetch(`${this._baseUrl}/cards/${cardId}/likes`, {
+          method: 'PUT',
+          headers: this._headers,
+        }).then((res) => this._checkResponse<CardData>(res));
+      }
+    
+      removeLike(cardId: string): Promise<CardData> {
+        return fetch(`${this._baseUrl}/cards/${cardId}/likes`, {
+          method: 'DELETE',
+          headers: this._headers,
+        }).then((res) => this._checkResponse<CardData>(res));
+      }
   }
   
   export const api = new Api({
-    baseUrl: 'TU_URL_BASE_AQUI',
+    baseUrl: 'https://around-api.es.tripleten-services.com/v1',
     headers: {
-      authorization: 'TU_TOKEN_AQUI',
+      authorization: '509f067d-44ad-438d-a0db-cbaab9cc98f9',
       'Content-Type': 'application/json',
     },
   });

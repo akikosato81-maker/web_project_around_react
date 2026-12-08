@@ -1,12 +1,13 @@
 import type React from 'react';
 import type { CardData, PopupConfig } from '../../../types/types';
 import ImagePopup from '../Popup/ImagePopup/ImagePopup';
+import RemoveCard from '../Popup/RemoveCard/RemoveCard';
 
 type CardProps = {
   card: CardData;
   handleOpenPopup: (popupConfig: PopupConfig) => void;
-  onCardLike: (cardId: string) => void;
-  onCardDelete: (cardId: string) => void;
+  onCardLike: (card: CardData) => void | Promise<void>;
+  onCardDelete: (card: CardData) => void | Promise<void>;
 };
 
 export default function Card({
@@ -15,27 +16,32 @@ export default function Card({
   onCardLike,
   onCardDelete,
 }: CardProps): React.JSX.Element {
-  const { _id, name, link, isLiked } = card;
+  const { name, link, isLiked } = card;
 
   const imageComponent: PopupConfig = {
     title: name,
     children: <ImagePopup card={card} />,
   };
 
-  const likeButtonClassName = `card__like-button ${
+  const cardLikeButtonClassName = `card__like-button ${
     isLiked ? 'card__like-button_is-active' : ''
-  }`.trim();
+  }`;
 
   function handleImageClick(): void {
     handleOpenPopup(imageComponent);
   }
 
   function handleLikeClick(): void {
-    onCardLike(_id);
+    void onCardLike(card);
   }
 
   function handleDeleteClick(): void {
-    onCardDelete(_id);
+    handleOpenPopup({
+      title: '¿Estás seguro/a?',
+      children: (
+        <RemoveCard card={card} onConfirmDelete={onCardDelete} />
+      ),
+    });
   }
 
   return (
@@ -57,7 +63,7 @@ export default function Card({
         <button
           aria-label="Like card"
           type="button"
-          className={likeButtonClassName}
+          className={cardLikeButtonClassName}
           onClick={handleLikeClick}
         />
       </div>

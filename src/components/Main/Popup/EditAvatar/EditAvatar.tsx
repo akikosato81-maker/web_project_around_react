@@ -1,10 +1,14 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useContext, useRef, useState } from 'react';
+import CurrentUserContext from '../../../../contexts/CurrentUserContext';
 
 export default function EditAvatar(): React.JSX.Element {
-  const [avatarUrl, setAvatarUrl] = useState<string>('');
+  const { handleUpdateAvatar } = useContext(CurrentUserContext);
+  const avatarRef = useRef<HTMLInputElement>(null);
+
   const [error, setError] = useState<string>('');
   const [touched, setTouched] = useState<boolean>(false);
+  const [isFormValid, setIsFormValid] = useState<boolean>(false);
 
   function validateAvatarUrl(value: string): string {
     const trimmed = value.trim();
@@ -24,29 +28,33 @@ export default function EditAvatar(): React.JSX.Element {
     }
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>): void {
-    const value = e.target.value;
-    setAvatarUrl(value);
+  function syncValidation(): string {
+    const currentValue = avatarRef.current?.value ?? '';
+    const validationMessage = validateAvatarUrl(currentValue);
+    setError(validationMessage);
+    setIsFormValid(validationMessage === '');
+    return validationMessage;
+  }
+
+  function handleChange(): void {
     setTouched(true);
-    setError(validateAvatarUrl(value));
+    syncValidation();
   }
 
   function handleBlur(): void {
     setTouched(true);
-    setError(validateAvatarUrl(avatarUrl));
+    syncValidation();
   }
-
-  const isFormValid = validateAvatarUrl(avatarUrl) === '';
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>): void {
     e.preventDefault();
 
-    const validationMessage = validateAvatarUrl(avatarUrl);
     setTouched(true);
-    setError(validationMessage);
+    const validationMessage = syncValidation();
+    const trimmedUrl = avatarRef.current?.value.trim() ?? '';
 
-    if (!validationMessage) {
-      console.log('Nuevo avatar listo para guardar:', avatarUrl.trim());
+    if (!validationMessage && trimmedUrl) {
+      void handleUpdateAvatar({ avatar: trimmedUrl });
     }
   }
 
@@ -60,13 +68,13 @@ export default function EditAvatar(): React.JSX.Element {
     >
       <label className="popup__field">
         <input
+          ref={avatarRef}
           id="avatar-link"
           className={`popup__input popup__input_type_url ${
             touched && error ? 'popup__input_type_error' : ''
           }`.trim()}
           name="avatar"
           placeholder="Enlace a la imagen"
-          value={avatarUrl}
           required
           type="url"
           onChange={handleChange}

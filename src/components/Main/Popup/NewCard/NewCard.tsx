@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import CurrentUserContext from '../../../../contexts/CurrentUserContext';
 
 type CardFormErrors = {
   title: string;
@@ -7,6 +8,8 @@ type CardFormErrors = {
 };
 
 export default function NewCard(): React.JSX.Element {
+  const { handleAddPlaceSubmit } = useContext(CurrentUserContext);
+
   const [title, setTitle] = useState<string>('');
   const [link, setLink] = useState<string>('');
   const [errors, setErrors] = useState<CardFormErrors>({
@@ -100,7 +103,7 @@ export default function NewCard(): React.JSX.Element {
     setErrors({ title: titleError, link: linkError });
 
     if (!titleError && !linkError) {
-      console.log('Nueva tarjeta lista para crear:', {
+      void handleAddPlaceSubmit({
         name: title.trim(),
         link: link.trim(),
       });

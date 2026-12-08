@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import CurrentUserContext from '../../../../contexts/CurrentUserContext';
 
 type FormErrors = {
   name: string;
@@ -7,8 +8,10 @@ type FormErrors = {
 };
 
 export default function EditProfile(): React.JSX.Element {
-  const [name, setName] = useState<string>('');
-  const [description, setDescription] = useState<string>('');
+  const { currentUser, handleUpdateUser } = useContext(CurrentUserContext);
+
+  const [name, setName] = useState<string>(currentUser?.name || '');
+  const [description, setDescription] = useState<string>(currentUser?.about || '');
   const [errors, setErrors] = useState<FormErrors>({
     name: '',
     description: '',
@@ -20,6 +23,11 @@ export default function EditProfile(): React.JSX.Element {
     name: false,
     description: false,
   });
+
+  useEffect(() => {
+    setName(currentUser?.name || '');
+    setDescription(currentUser?.about || '');
+  }, [currentUser]);
 
   function validateField(
     fieldName: 'name' | 'description',
@@ -84,6 +92,8 @@ export default function EditProfile(): React.JSX.Element {
   function handleSubmit(e: React.FormEvent<HTMLFormElement>): void {
     e.preventDefault();
 
+    const trimmedName = name.trim();
+    const trimmedDescription = description.trim();
     const nameError = validateField('name', name);
     const descriptionError = validateField('description', description);
 
@@ -91,9 +101,9 @@ export default function EditProfile(): React.JSX.Element {
     setErrors({ name: nameError, description: descriptionError });
 
     if (!nameError && !descriptionError) {
-      console.log('Perfil listo para guardar:', {
-        name: name.trim(),
-        description: description.trim(),
+      void handleUpdateUser({
+        name: trimmedName,
+        about: trimmedDescription,
       });
     }
   }
