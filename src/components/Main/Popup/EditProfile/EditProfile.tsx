@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import CurrentUserContext from '../../../../contexts/CurrentUserContext';
 
 type FormErrors = {
@@ -23,11 +23,6 @@ export default function EditProfile(): React.JSX.Element {
     name: false,
     description: false,
   });
-
-  useEffect(() => {
-    setName(currentUser?.name || '');
-    setDescription(currentUser?.about || '');
-  }, [currentUser]);
 
   function validateField(
     fieldName: 'name' | 'description',
@@ -142,7 +137,6 @@ export default function EditProfile(): React.JSX.Element {
           {touched.name ? errors.name : ''}
         </span>
       </label>
-
       <label className="popup__field">
         <input
           id="profile-description"
@@ -171,7 +165,6 @@ export default function EditProfile(): React.JSX.Element {
           {touched.description ? errors.description : ''}
         </span>
       </label>
-
       <button
         className={`button popup__button ${
           !isFormValid ? 'popup__button_disabled' : ''

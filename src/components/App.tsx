@@ -60,6 +60,7 @@ function App(): JSX.Element {
     try {
       await api.deleteCard(card._id);
       setCards((state) => state.filter((c) => c._id !== card._id));
+      setPopup(null);
     } catch (error) {
       console.error(error);
     }

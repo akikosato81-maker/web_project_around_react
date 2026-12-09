@@ -1,4 +1,6 @@
 import type React from 'react';
+import { useContext } from 'react';
+import CurrentUserContext from '../../../contexts/CurrentUserContext';
 import type { CardData, PopupConfig } from '../../../types/types';
 import ImagePopup from '../Popup/ImagePopup/ImagePopup';
 import RemoveCard from '../Popup/RemoveCard/RemoveCard';
@@ -16,7 +18,9 @@ export default function Card({
   onCardLike,
   onCardDelete,
 }: CardProps): React.JSX.Element {
+  const { currentUser } = useContext(CurrentUserContext);
   const { name, link, isLiked } = card;
+  const isOwn = card.owner === currentUser?._id;
 
   const imageComponent: PopupConfig = {
     title: name,
@@ -52,12 +56,14 @@ export default function Card({
         alt={name}
         onClick={handleImageClick}
       />
-      <button
-        aria-label="Delete card"
-        className="card__delete-button"
-        type="button"
-        onClick={handleDeleteClick}
-      />
+      {isOwn && (
+        <button
+          aria-label="Delete card"
+          className="card__delete-button"
+          type="button"
+          onClick={handleDeleteClick}
+        />
+      )}
       <div className="card__description">
         <h2 className="card__title">{name}</h2>
         <button
