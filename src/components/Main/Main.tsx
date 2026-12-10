@@ -16,6 +16,7 @@ export interface MainProps {
   popup: PopupConfig | null;
   onCardLike: (card: CardData) => void | Promise<void>;
   onCardDelete: (card: CardData) => void | Promise<void>;
+  isLoading?: boolean;
 }
 
 export default function Main({

@@ -24,6 +24,9 @@ export default function EditProfile(): React.JSX.Element {
     description: false,
   });
 
+  // Estado de carga para indicar que se está guardando
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
   function validateField(
     fieldName: 'name' | 'description',
     value: string
@@ -84,7 +87,7 @@ export default function EditProfile(): React.JSX.Element {
   const isDescriptionValid = validateField('description', description) === '';
   const isFormValid = isNameValid && isDescriptionValid;
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>): void {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
 
     const trimmedName = name.trim();
@@ -96,10 +99,15 @@ export default function EditProfile(): React.JSX.Element {
     setErrors({ name: nameError, description: descriptionError });
 
     if (!nameError && !descriptionError) {
-      void handleUpdateUser({
-        name: trimmedName,
-        about: trimmedDescription,
-      });
+      setIsLoading(true);
+      try {
+        await handleUpdateUser({
+          name: trimmedName,
+          about: trimmedDescription,
+        });
+      } finally {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -124,6 +132,7 @@ export default function EditProfile(): React.JSX.Element {
           maxLength={40}
           required
           type="text"
+          disabled={isLoading}
           onChange={handleNameChange}
           onBlur={() => handleBlur('name')}
         />
@@ -152,6 +161,7 @@ export default function EditProfile(): React.JSX.Element {
           maxLength={200}
           required
           type="text"
+          disabled={isLoading}
           onChange={handleDescriptionChange}
           onBlur={() => handleBlur('description')}
         />
@@ -165,14 +175,16 @@ export default function EditProfile(): React.JSX.Element {
           {touched.description ? errors.description : ''}
         </span>
       </label>
+
+      {/* 3. Botón bloqueado mientras guarda y con texto dinámico */}
       <button
         className={`button popup__button ${
-          !isFormValid ? 'popup__button_disabled' : ''
+          !isFormValid || isLoading ? 'popup__button_disabled' : ''
         }`.trim()}
         type="submit"
-        disabled={!isFormValid}
+        disabled={!isFormValid || isLoading}
       >
-        Guardar
+        {isLoading ? 'Guardando...' : 'Guardar'}
       </button>
     </form>
   );

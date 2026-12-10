@@ -56,13 +56,18 @@ function App(): JSX.Element {
     }
   };
 
-  const handleCardDelete = async (card: CardData) => {
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const handleCardDelete = async (card: CardData): Promise<void> => {
+    setIsLoading(true);
     try {
       await api.deleteCard(card._id);
       setCards((state) => state.filter((c) => c._id !== card._id));
       setPopup(null);
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -116,6 +121,7 @@ function App(): JSX.Element {
           popup={popup}
           onCardLike={handleCardLike}
           onCardDelete={handleCardDelete}
+          isLoading={isLoading}
         />
         <Footer />
       </div>
